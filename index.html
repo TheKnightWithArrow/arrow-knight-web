@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrow Knight — Oficjalna Strona Gry 2.5D | Pobierz Teraz</title>
+    <meta name="description" content="Arrow Knight — dynamiczna gra akcji 2.5D łącząca trójwymiarowy świat Unity z ręcznie rysowaną animacją 2D. Pobierz najnowszą wersję v1.3 na Windows.">
+
+    <!-- Google Fonts: Cinzel (klimat Dark Fantasy) oraz Inter (czytelne UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        fantasy: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0a0c10',
+                        slateDark: '#11151d',
+                        emeraldGlow: '#10b981',
+                        amberGold: '#f59e0b',
+                        crimsonBoss: '#e11d48',
+                    },
+                    boxShadow: {
+                        'emerald-glow': '0 0 25px rgba(16, 185, 129, 0.35)',
+                        'amber-glow': '0 0 25px rgba(245, 158, 11, 0.35)',
+                        'crimson-glow': '0 0 30px rgba(225, 29, 72, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Główne style i efekty Glassmorphism */
+        body {
+            background-color: #0a0c10;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Pasek przewijania */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0c10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(17, 21, 29, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(16, 185, 129, 0.35);
+            box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.7), 0 0 20px rgba(16, 185, 129, 0.12);
+        }
+
+        .glass-card-boss:hover {
+            border-color: rgba(225, 29, 72, 0.5);
+            box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(225, 29, 72, 0.2);
+        }
+
+        /* Animacja strzały w sekcji Hero */
+        @keyframes floatArrow {
+            0%, 100% {
+                transform: translateY(0px) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(1deg);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                opacity: 0.45;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.85;
+                transform: scale(1.06);
+            }
+        }
+
+        .hero-archer-float {
+            animation: floatArrow 5s ease-in-out infinite;
+        }
+
+        .magic-aura {
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        /* Klasy dla animacji wejścia (IntersectionObserver) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gradientowy tekst */
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #b45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-emerald {
+            background: linear-gradient(135deg, #6ee7b7 0%, #10b981 55%, #047857 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- ==================== PRZYKLEJONY PASEK NAWIGACJI (NAVBAR) ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo gry -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-amber-500/20 border border-emerald-500/40 flex items-center justify-center group-hover:border-emerald-400 transition-colors">
+                        <!-- Ikona łuku i strzały SVG -->
+                        <svg class="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" class="hidden"/>
+                            <path d="M4 20L20 4"/>
+                            <path d="M15 4h5v5"/>
+                            <path d="M5 9c3.5-3.5 9.5-3.5 13 0s3.5 9.5 0 13"/>
+                        </svg>
+                    </div>
+                    <span class="font-fantasy font-bold text-xl tracking-wider text-white">
+                        ARROW <span class="text-emerald-400">KNIGHT</span>
+                    </span>
+                </a>
+
+                <!-- Linki nawigacji (Desktop) -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#o-grze" class="hover:text-emerald-400 transition-colors">O grze</a>
+                    <a href="#przeciwnicy" class="hover:text-emerald-400 transition-colors">Przeciwnicy</a>
+                    <a href="#pobierz" class="hover:text-emerald-400 transition-colors">Pobierz</a>
+                    <a href="#changelog" class="hover:text-emerald-400 transition-colors">Historia wersji</a>
+                    <a href="#zespol" class="hover:text-emerald-400 transition-colors">Twórcy</a>
+                </nav>
+
+                <!-- Przycisk CTA w Navbarze + Hamburger na mobile -->
+                <div class="flex items-center gap-3">
+                    <a href="#pobierz" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold text-sm transition-all shadow-emerald-glow">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        Pobierz v1.3
+                    </a>
+
+                    <!-- Przycisk menu mobilnego -->
+                    <button id="mobile-menu-btn" aria-label="Otwórz menu" class="md:hidden p-2.5 rounded-xl bg-slate-800/70 border border-slate-700 text-slate-200 hover:text-emerald-400">
+                        <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rozwijane menu mobilne -->
+        <div id="mobile-menu" class="hidden md:hidden bg-obsidian/95 backdrop-blur-xl border-b border-slate-800 px-4 pt-2 pb-6 space-y-2">
+            <a href="#o-grze" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/70 hover:text-emerald-400 font-medium">O grze</a>
+            <a href="#przeciwnicy" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/70 hover:text-emerald-400 font-medium">Przeciwnicy i Boss</a>
+            <a href="#pobierz" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/70 hover:text-emerald-400 font-medium">Pobierz grę (v1.3)</a>
+            <a href="#changelog" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/70 hover:text-emerald-400 font-medium">Historia wersji</a>
+            <a href="#zespol" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/70 hover:text-emerald-400 font-medium">Zespół twórców</a>
+            <div class="pt-2">
+                <a href="#pobierz" class="mobile-link flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-emerald-500 text-obsidian font-bold">
+                    Pobierz teraz (Windows)
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 1. HERO SECTION ==================== -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
+        <!-- Animowane tło cząsteczek na HTML5 Canvas -->
+        <canvas id="hero-particles" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+        <!-- Dekoracyjne poświaty w tle -->
+        <div class="absolute top-1/4 -left-32 w-96 h-96 bg-emerald-600/15 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-1/4 -right-32 w-96 h-96 bg-amber-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Lewa kolumna: Tekst i przyciski CTA -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-medium tracking-wide">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Wersja 1.3 dostępna do pobrania • Unity 2.5D Action</span>
+                    </div>
+
+                    <h1 class="font-fantasy font-black text-5xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.08]">
+                        ARROW <br class="hidden sm:inline">
+                        <span class="text-gradient-gold">KNIGHT</span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
+                        Dynamiczna gra akcji <strong class="text-white font-semibold">2.5D</strong> łącząca trójwymiarowy świat <span class="text-emerald-400 font-medium">Unity</span> z ręcznie rysowaną animacją <span class="text-amber-400 font-medium">2D</span>. Chwyć za łuk, pokonaj hordy mroku i staw czoła potężnemu Bossowi Kacprowi.
+                    </p>
+
+                    <!-- Przyciski akcji -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-3">
+                        <a href="https://github.com/MrFK1411/arrow-knight-web/releases/download/v1.3/ArrowKnight_v1.3.zip"
+                           download
+                           onclick="triggerDownloadToast()"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-obsidian font-bold text-base shadow-emerald-glow transition-all transform hover:-translate-y-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Pobierz teraz (v1.3 — Windows)</span>
+                        </a>
+
+                        <a href="#o-grze"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/40 text-slate-200 font-semibold text-base transition-all">
+                            <span>Zobacz szczegóły</span>
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <!-- Szybkie statystyki pod przyciskami -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="font-fantasy font-bold text-xl sm:text-2xl text-white">2.5D</div>
+                            <div class="text-xs text-slate-400">Świat 3D + Sprite 2D</div>
+                        </div>
+                        <div>
+                            <div class="font-fantasy font-bold text-xl sm:text-2xl text-emerald-400">v1.3</div>
+                            <div class="text-xs text-slate-400">Najnowsze wydanie</div>
+                        </div>
+                        <div>
+                            <div class="font-fantasy font-bold text-xl sm:text-2xl text-amber-400">100%</div>
+                            <div class="text-xs text-slate-400">Darmowa gra Indie</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prawa kolumna: Wektorowa / CSS ilustracja Łucznika i lecącej magicznej strzały -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-md aspect-square flex items-center justify-center">
+                        <!-- Magiczny krąg runiczny w tle -->
+                        <div class="magic-aura absolute inset-4 rounded-full border border-emerald-500/25 bg-gradient-to-tr from-emerald-500/10 via-transparent to-amber-500/10"></div>
+                        <div class="absolute inset-10 rounded-full border border-dashed border-amber-500/30 animate-[spin_35s_linear_infinite]"></div>
+
+                        <!-- Wektorowa ilustracja SVG Łucznika Cienia & Szmaragdowej Strzały -->
+                        <svg class="hero-archer-float relative z-10 w-full h-full drop-shadow-[0_0_25px_rgba(16,185,129,0.3)]" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="cloakGrad" x1="120" y1="90" x2="210" y2="330" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#1e293b"/>
+                                    <stop offset="60%" stop-color="#0f172a"/>
+                                    <stop offset="100%" stop-color="#064e3b"/>
+                                </linearGradient>
+                                <linearGradient id="bowGrad" x1="210" y1="70" x2="250" y2="310" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#fbbf24"/>
+                                    <stop offset="50%" stop-color="#d97706"/>
+                                    <stop offset="100%" stop-color="#78350f"/>
+                                </linearGradient>
+                                <linearGradient id="arrowEnergy" x1="140" y1="185" x2="385" y2="165" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.1"/>
+                                    <stop offset="50%" stop-color="#34d399"/>
+                                    <stop offset="100%" stop-color="#fef08a"/>
+                                </linearGradient>
+                                <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="5" result="blur"/>
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                                </filter>
+                            </defs>
+
+                            <!-- Cień pod postacią (klimat 2.5D) -->
+                            <ellipse cx="185" cy="342" rx="95" ry="16" fill="#10b981" fill-opacity="0.18"/>
+
+                            <!-- Peleryna Łucznika -->
+                            <path d="M145 125 C115 170, 88 245, 78 322 L152 308 L175 332 L212 315 C205 245, 195 175, 175 130 Z" fill="url(#cloakGrad)" stroke="#334155" stroke-width="2"/>
+                            
+                            <!-- Kaptur i głowa rycerza-łucznika -->
+                            <path d="M142 122 C138 92, 162 76, 184 88 C202 98, 200 124, 184 134 C166 142, 146 135, 142 122 Z" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                            <!-- Świecące oczy pod kapturem -->
+                            <path d="M172 106 L184 104 L181 110 Z" fill="#34d399" filter="url(#glowFilter)"/>
+
+                            <!-- Ramię napinające cięciwę -->
+                            <path d="M158 148 L128 184 L166 186" stroke="#475569" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Ramię trzymające łuk -->
+                            <path d="M176 146 L236 178" stroke="#64748b" stroke-width="11" stroke-linecap="round"/>
+
+                            <!-- Majestatyczny Łuk Zakonu -->
+                            <path d="M212 72 C264 118, 268 238, 214 294" stroke="url(#bowGrad)" stroke-width="7" stroke-linecap="round"/>
+                            <path d="M212 72 C254 120, 258 236, 214 294" stroke="#fef3c7" stroke-width="1.5" stroke-opacity="0.6"/>
+
+                            <!-- Napięta cięciwa -->
+                            <path d="M212 72 L128 184 L214 294" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2"/>
+
+                            <!-- Smuga energii lecącej strzały -->
+                            <path d="M135 184 L375 164" stroke="url(#arrowEnergy)" stroke-width="14" stroke-linecap="round" opacity="0.25" filter="url(#glowFilter)"/>
+
+                            <!-- Drzewce i grot strzały -->
+                            <line x1="126" y1="185" x2="365" y2="165" stroke="#ecfdf5" stroke-width="3.5" stroke-linecap="round"/>
+                            <!-- Lotki strzały -->
+                            <path d="M128 185 L114 176 L138 184 Z" fill="#10b981"/>
+                            <path d="M128 185 L115 195 L138 185 Z" fill="#059669"/>
+                            <!-- Płonący szmaragdowy grot -->
+                            <polygon points="382,163.5 354,154 360,165 355,176" fill="#34d399" filter="url(#glowFilter)"/>
+
+                            <!-- Iskry wokół grotu -->
+                            <circle cx="342" cy="146" r="3" fill="#fbbf24" filter="url(#glowFilter)"/>
+                            <circle cx="368" cy="184" r="2.5" fill="#34d399"/>
+                            <circle cx="315" cy="152" r="2" fill="#6ee7b7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. O GRZE & PRZECIWNICY ==================== -->
+    <section id="o-grze" class="py-24 relative border-t border-slate-800/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Nagłówek sekcji -->
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-emerald-400 font-semibold text-sm uppercase tracking-widest">Świat i Mechanika</span>
+                <h2 class="font-fantasy font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2 mb-5">
+                    Unikalna oprawa <span class="text-gradient-emerald">2.5D</span>
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                    <strong>Arrow Knight</strong> łączy głębię trójwymiarowych poziomów stworzonych w silniku <span class="text-white font-medium">Unity</span> z ekspresyjnymi, klatka po klatce rysowanymi postaciami <span class="text-amber-400 font-medium">2D w programie Krita</span>. Precyzyjne celowanie, dynamiczne uniki oraz taktyczne wykorzystanie dystansu decydują o przetrwaniu.
+                </p>
+            </div>
+
+            <!-- 3 filary rozgrywki -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-24 reveal">
+                <div class="glass-card rounded-2xl p-7">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-fantasy font-bold text-xl text-white mb-2">Trójwymiarowy świat Unity</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Wielopoziomowe lokacje 3D z dynamicznym oświetleniem, cieniami i głębią kamery, w których każdy zakamarek skrywa nowe wyzwania.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-7">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l7-7 3 3-7 7-3-3z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 2l7.586 7.586"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-fantasy font-bold text-xl text-white mb-2">Ręczna animacja z Krity</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Każda postać, przeciwnik i efekt ataku zostały autorsko narysowane i zanimowane w programie Krita, nadając grze unikalny, artystyczny charakter.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-7">
+                    <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="6"/>
+                            <circle cx="12" cy="12" r="2"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-fantasy font-bold text-xl text-white mb-2">Zręcznościowa walka łukiem</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Kontroluj dystans, przewiduj ruchy przeciwników i wykorzystuj refleks, aby przebić się przez kolejne fale wrogów aż do sali tronowej.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Podsekcja: Bestiariusz / Przeciwnicy -->
+            <div id="przeciwnicy" class="pt-6">
+                <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                    <span class="text-amber-400 font-semibold text-sm uppercase tracking-widest">Bestiariusz</span>
+                    <h3 class="font-fantasy font-bold text-2xl sm:text-4xl text-white mt-2">
+                        Siły Mroku na Twojej Drodze
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 reveal">
+                    <!-- Karta 1: Szkielety -->
+                    <div class="glass-card rounded-2xl p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-200">
+                                    <!-- SVG Ikona Czaszki i Miecza -->
+                                    <svg class="w-8 h-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="9" cy="12" r="1" fill="currentColor"/>
+                                        <circle cx="15" cy="12" r="1" fill="currentColor"/>
+                                        <path d="M8 20v2h8v-2"/>
+                                        <path d="M12.5 17l-.5-1-.5 1h1z"/>
+                                        <path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    Walka w zwarciu
+                                </span>
+                            </div>
+                            <h4 class="font-fantasy font-bold text-2xl text-white mb-3">Szkielety</h4>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                Nieustępliwi wojownicy dawnej gwardii. Szarżują w stronę gracza i wyprowadzają szybkie serie ciosów w zwarciu — wymagają ciągłego ruchu i zachowania bezpiecznego dystansu.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span>Zagrożenie: <strong class="text-slate-200">Wysoka mobilność</strong></span>
+                            <span class="text-emerald-400 font-medium">AI: Agresywne</span>
+                        </div>
+                    </div>
+
+                    <!-- Karta 2: Wiedźmy i Magowie -->
+                    <div class="glass-card rounded-2xl p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+                                    <!-- SVG Ikona Magicznego Kostura / Płomienia -->
+                                    <svg class="w-8 h-8 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    Ataki dystansowe
+                                </span>
+                            </div>
+                            <h4 class="font-fantasy font-bold text-2xl text-white mb-3">Wiedźmy i Magowie</h4>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                Mistrzowie mrocznych arkana kontrolujący pole bitwy z oddali. Rzucają pociski energetyczne oraz zaklęcia obszarowe, zmuszając łucznika do błyskawicznych uników i kontrataku.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span>Zagrożenie: <strong class="text-slate-200">Magia dystansowa</strong></span>
+                            <span class="text-amber-400 font-medium">AI: Taktyczne</span>
+                        </div>
+                    </div>
+
+                    <!-- Karta 3: Finałowy Boss: Boss Kacper -->
+                    <div class="glass-card glass-card-boss rounded-2xl p-8 flex flex-col justify-between relative overflow-hidden border-crimsonBoss/40 bg-gradient-to-b from-rose-950/25 to-slateDark/80">
+                        <div class="absolute -right-8 -top-8 w-32 h-32 bg-crimsonBoss/20 rounded-full blur-2xl pointer-events-none"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-14 h-14 rounded-2xl bg-crimsonBoss/15 border border-crimsonBoss/40 flex items-center justify-center shadow-crimson-glow">
+                                    <!-- SVG Ikona Korony Bossa -->
+                                    <svg class="w-8 h-8 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 uppercase tracking-wider">
+                                    Finałowy Boss
+                                </span>
+                            </div>
+                            <h4 class="font-fantasy font-bold text-2xl text-white mb-3">Boss Kacper</h4>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+                                Najpotężniejszy strażnik krainy. Starcie z Bossem Kacprem podzielone jest na <strong class="text-rose-400">unikalne fazy walki</strong>, w których zmienia on schematy ataków, przyspiesza tempo i wystawia Twoje umiejętności łucznicze na ostateczną próbę.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-rose-900/50 flex items-center justify-between text-xs text-rose-200/80">
+                            <span>Poziom: <strong class="text-rose-400">Wielofazowy Boss</strong></span>
+                            <span class="text-rose-400 font-semibold">Ostateczne wyzwanie</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. SEKCJA POBIERANIA (DOWNLOAD HUB) ==================== -->
+    <section id="pobierz" class="py-24 relative border-t border-slate-800/70 bg-gradient-to-b from-obsidian via-[#0d1219] to-obsidian">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <span class="text-emerald-400 font-semibold text-sm uppercase tracking-widest">Download Hub</span>
+                <h2 class="font-fantasy font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2 mb-4">
+                    Pobierz <span class="text-gradient-gold">Arrow Knight</span>
+                </h2>
+                <p class="text-slate-400 text-base">
+                    Gotowy do walki? Pobierz najnowszą kompilację gry bezpośrednio z naszego oficjalnego repozytorium wydań.
+                </p>
+            </div>
+
+            <!-- Główny panel pobierania -->
+            <div class="glass-card rounded-3xl p-6 sm:p-10 lg:p-12 border-emerald-500/30 shadow-2xl reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-10 border-b border-slate-800">
+                    
+                    <!-- Informacje o paczce -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold uppercase tracking-wider">
+                                Najnowsza wersja
+                            </span>
+                            <span class="text-slate-400 text-sm">Platforma: <strong class="text-white">Windows x64</strong></span>
+                            <span class="text-slate-600">•</span>
+                            <span class="text-slate-400 text-sm">Rozmiar: <strong class="text-white">~145 MB (.zip)</strong></span>
+                        </div>
+
+                        <h3 class="font-fantasy font-bold text-2xl sm:text-3xl text-white">
+                            Arrow Knight v1.3 (Windows x64, .zip)
+                        </h3>
+
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Zawiera kompletną grę z zoptymalizowaną walką z Bossem Kacprem, poprawioną sztuczną inteligencją szkieletów oraz dopracowanym interfejsem użytkownika. Nie wymaga instalatora — wystarczy wypakować i grać.
+                        </p>
+                    </div>
+
+                    <!-- Przycisk pobierania -->
+                    <div class="lg:col-span-5 flex flex-col items-stretch sm:items-center lg:items-end justify-center gap-3">
+                        <a href="https://github.com/MrFK1411/arrow-knight-web/releases/download/v1.3/ArrowKnight_v1.3.zip"
+                           download
+                           onclick="triggerDownloadToast()"
+                           class="group relative inline-flex items-center justify-center gap-3.5 px-8 py-5 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-obsidian font-extrabold text-base sm:text-lg shadow-emerald-glow transition-all transform hover:-translate-y-1">
+                            <svg class="w-6 h-6 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Pobierz ArrowKnight_v1.3.zip</span>
+                        </a>
+                        <span class="text-xs text-slate-400 text-center lg:text-right">
+                            Bezpośredni link GitHub Releases • Bez reklam i instalatorów
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Instrukcja uruchomienia w 3 krokach -->
+                <div class="py-10 border-b border-slate-800">
+                    <h4 class="font-fantasy font-bold text-lg text-amber-400 uppercase tracking-wider mb-6">
+                        Jak uruchomić grę w 3 prostych krokach:
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-start gap-4">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-fantasy font-bold flex items-center justify-center shrink-0">
+                                1
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-white text-sm mb-1">Pobierz archiwum .zip</h5>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    Kliknij przycisk pobierania powyżej, aby zapisać plik <code class="text-emerald-300">ArrowKnight_v1.3.zip</code> na dysku.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-start gap-4">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 font-fantasy font-bold flex items-center justify-center shrink-0">
+                                2
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-white text-sm mb-1">Wypakuj cały folder</h5>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    Kliknij prawym przyciskiem myszy na archiwum i wybierz <strong class="text-slate-200">„Wyodrębnij wszystkie...”</strong> (nie uruchamiaj gry wewnątrz ZIP-a!).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex items-start gap-4">
+                            <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-400 font-fantasy font-bold flex items-center justify-center shrink-0">
+                                3
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-white text-sm mb-1">Uruchom ArrowKnight.exe</h5>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    Otwórz wypakowany folder i kliknij dwukrotnie plik <code class="text-amber-300">ArrowKnight.exe</code>, aby rozpocząć przygodę.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela wymagań sprzętowych -->
+                <div class="pt-10">
+                    <h4 class="font-fantasy font-bold text-lg text-white uppercase tracking-wider mb-6">
+                        Wymagania sprzętowe (PC Windows)
+                    </h4>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900/90 border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                                    <th class="py-4 px-5 font-semibold">Podzespół</th>
+                                    <th class="py-4 px-5 font-semibold text-slate-300">Minimalne</th>
+                                    <th class="py-4 px-5 font-semibold text-emerald-400">Zalecane</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/80 text-sm">
+                                <tr class="bg-slate-900/40 hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-3.5 px-5 font-medium text-slate-300">System operacyjny</td>
+                                    <td class="py-3.5 px-5 text-slate-400">Windows 10 (64-bit)</td>
+                                    <td class="py-3.5 px-5 text-white">Windows 10 / 11 (64-bit)</td>
+                                </tr>
+                                <tr class="bg-slate-900/20 hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-3.5 px-5 font-medium text-slate-300">Procesor (CPU)</td>
+                                    <td class="py-3.5 px-5 text-slate-400">Intel Core i3-4130 / AMD Ryzen 3 1200</td>
+                                    <td class="py-3.5 px-5 text-white">Intel Core i5-8400 / AMD Ryzen 5 2600</td>
+                                </tr>
+                                <tr class="bg-slate-900/40 hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-3.5 px-5 font-medium text-slate-300">Pamięć RAM</td>
+                                    <td class="py-3.5 px-5 text-slate-400">4 GB RAM</td>
+                                    <td class="py-3.5 px-5 text-white">8 GB RAM</td>
+                                </tr>
+                                <tr class="bg-slate-900/20 hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-3.5 px-5 font-medium text-slate-300">Karta graficzna (GPU)</td>
+                                    <td class="py-3.5 px-5 text-slate-400">NVIDIA GTX 660 / AMD Radeon HD 7850 (DX11)</td>
+                                    <td class="py-3.5 px-5 text-white">NVIDIA GTX 1050 Ti / AMD RX 570 lub lepsza</td>
+                                </tr>
+                                <tr class="bg-slate-900/40 hover:bg-slate-800/40 transition-colors">
+                                    <td class="py-3.5 px-5 font-medium text-slate-300">Miejsce na dysku</td>
+                                    <td class="py-3.5 px-5 text-slate-400">500 MB wolnej przestrzeni</td>
+                                    <td class="py-3.5 px-5 text-white">1 GB wolnej przestrzeni (SSD)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. HISTORIA WERSJI (CHANGELOG) ==================== -->
+    <section id="changelog" class="py-24 relative border-t border-slate-800/70">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+                <span class="text-amber-400 font-semibold text-sm uppercase tracking-widest">Rozwój Projektu</span>
+                <h2 class="font-fantasy font-bold text-3xl sm:text-4xl text-white mt-2 mb-4">
+                    Historia wersji (Changelog)
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base">
+                    Śledź postępy prac nad grą Arrow Knight — od pierwszego prototypu aż po aktualną wersję 1.3.
+                </p>
+            </div>
+
+            <!-- Interaktywne zakładki wersji -->
+            <div class="reveal">
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8" role="tablist" aria-label="Wersje gry Arrow Knight">
+                    <button onclick="switchVersion('v1.3')" id="tab-v1.3" class="version-tab px-5 py-2.5 rounded-xl font-fantasy font-bold text-sm transition-all bg-emerald-500 text-obsidian shadow-emerald-glow">
+                        v1.3 (Aktualna)
+                    </button>
+                    <button onclick="switchVersion('v1.2')" id="tab-v1.2" class="version-tab px-5 py-2.5 rounded-xl font-fantasy font-bold text-sm transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700">
+                        v1.2
+                    </button>
+                    <button onclick="switchVersion('v1.1')" id="tab-v1.1" class="version-tab px-5 py-2.5 rounded-xl font-fantasy font-bold text-sm transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700">
+                        v1.1
+                    </button>
+                    <button onclick="switchVersion('v1.0')" id="tab-v1.0" class="version-tab px-5 py-2.5 rounded-xl font-fantasy font-bold text-sm transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700">
+                        v1.0
+                    </button>
+                </div>
+
+                <!-- Kontener treści wybranej wersji -->
+                <div class="glass-card rounded-3xl p-7 sm:p-10 min-h-[260px]">
+                    <!-- Panel v1.3 -->
+                    <div id="content-v1.3" class="version-content space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Wydanie Stabilne</span>
+                                <h3 class="font-fantasy font-bold text-2xl text-white">Wersja 1.3 — Przebudzenie Bossa i Balans</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-medium border border-emerald-500/30">
+                                Najnowsza kompilacja
+                            </span>
+                        </div>
+                        <ul class="space-y-3 text-slate-300 text-sm sm:text-base">
+                            <li class="flex items-start gap-3">
+                                <span class="text-emerald-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Ulepszony Finałowy Boss (Boss Kacper):</strong> Dopracowano przejścia między fazami walki, dodano nowe sygnalizacje ataków oraz poprawiono czytelność areny.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-emerald-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Balans rozgrywki:</strong> Dostosowano prędkość lotu strzał, czas odnowienia uniku oraz punkty zdrowia przeciwników.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-emerald-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Dopracowanie UI/UX i dźwięku:</strong> Nowy HUD paska zdrowia, poprawione efekty dźwiękowe trafień oraz wyższa płynność klatek (FPS).</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Panel v1.2 -->
+                    <div id="content-v1.2" class="version-content hidden space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Aktualizacja Zawartości</span>
+                                <h3 class="font-fantasy font-bold text-2xl text-white">Wersja 1.2 — Magia Mroku i Nowe Animacje</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">
+                                Archiwalna
+                            </span>
+                        </div>
+                        <ul class="space-y-3 text-slate-300 text-sm sm:text-base">
+                            <li class="flex items-start gap-3">
+                                <span class="text-amber-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Wiedźmy i Magowie:</strong> Wprowadzono przeciwników dystansowych rzucających zaklęcia i kontrolujących przestrzeń.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-amber-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Nowe klatki animacji w Krita:</strong> Dodano płynniejsze animacje biegu, napinania cięciwy oraz otrzymywania obrażeń.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-amber-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Poprawki kolizji 2.5D:</strong> Wyeliminowano blokowanie się postaci na krawędziach trójwymiarowych przeszkód.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Panel v1.1 -->
+                    <div id="content-v1.1" class="version-content hidden space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Rozbudowa AI</span>
+                                <h3 class="font-fantasy font-bold text-2xl text-white">Wersja 1.1 — Horda Szkieletów i Arena Bossa</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">
+                                Archiwalna
+                            </span>
+                        </div>
+                        <ul class="space-y-3 text-slate-300 text-sm sm:text-base">
+                            <li class="flex items-start gap-3">
+                                <span class="text-sky-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Sztuczna inteligencja Szkieletów:</strong> Wdrożono system wykrywania gracza, pościgu oraz szybkich ataków w zwarciu.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-sky-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Pierwsza wersja Bossa Kacpra:</strong> Dodano finałową komnatę oraz bazowy zestaw ataków bossa.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-sky-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Menu główne i ekran pauzy:</strong> Dodano możliwość restartu poziomu oraz regulacji głośności audio.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Panel v1.0 -->
+                    <div id="content-v1.0" class="version-content hidden space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Premiera Pierwszej Wersji</span>
+                                <h3 class="font-fantasy font-bold text-2xl text-white">Wersja 1.0 — Fundamenty Arrow Knight</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">
+                                Wydanie startowe
+                            </span>
+                        </div>
+                        <ul class="space-y-3 text-slate-300 text-sm sm:text-base">
+                            <li class="flex items-start gap-3">
+                                <span class="text-slate-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Rdzeń rozgrywki 2.5D w Unity:</strong> Połączenie środowiska 3D z dwuwymiarowym bohaterem sterowanym klawiaturą i myszą.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-slate-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Mechanika strzelania z łuku:</strong> Fizyka lotu strzał oraz system zadawania obrażeń.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-slate-400 font-bold mt-0.5">✦</span>
+                                <span><strong class="text-white">Projekt pierwszego poziomu 3D:</strong> Stworzenie architektury mapy oraz podstawowego oświetlenia sceny.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. ZESPÓŁ TWÓRCÓW (CREDITS) ==================== -->
+    <section id="zespol" class="py-24 relative border-t border-slate-800/70 bg-gradient-to-b from-obsidian to-[#080a0d]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+                <span class="text-emerald-400 font-semibold text-sm uppercase tracking-widest">Autorzy Projektu</span>
+                <h2 class="font-fantasy font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2 mb-4">
+                    Zespół Twórców
+                </h2>
+                <p class="text-slate-400 text-base">
+                    Poznaj pięcioosobowy zespół odpowiedzialny za stworzenie świata, kodu, grafiki oraz dźwięku gry Arrow Knight.
+                </p>
+            </div>
+
+            <!-- Siatka 5 kart twórców -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
+                
+                <!-- 1. Bartosz -->
+                <div class="glass-card rounded-2xl p-7 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-emerald-700/20 border border-emerald-500/40 flex items-center justify-center font-fantasy font-bold text-emerald-300 text-lg shrink-0">
+                        B
+                    </div>
+                    <div>
+                        <h3 class="font-fantasy font-bold text-lg text-white">Bartosz</h3>
+                        <p class="text-emerald-400 text-xs font-semibold uppercase tracking-wider mt-1 mb-2">
+                            Programowanie (C# / Unity) & Lead
+                        </p>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Programowanie rozgrywki C# i architektura Unity.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 2. Kacper -->
+                <div class="glass-card rounded-2xl p-7 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/25 to-amber-600/20 border border-rose-500/40 flex items-center justify-center font-fantasy font-bold text-rose-300 text-lg shrink-0">
+                        K
+                    </div>
+                    <div>
+                        <h3 class="font-fantasy font-bold text-lg text-white">Kacper</h3>
+                        <p class="text-rose-400 text-xs font-semibold uppercase tracking-wider mt-1 mb-2">
+                            Level Design 3D & Boss Design
+                        </p>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Projektowanie poziomów 3D i projekt Bossa Kacpra.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3. Amadeusz -->
+                <div class="glass-card rounded-2xl p-7 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/25 to-orange-600/20 border border-amber-500/40 flex items-center justify-center font-fantasy font-bold text-amber-300 text-lg shrink-0">
+                        A
+                    </div>
+                    <div>
+                        <h3 class="font-fantasy font-bold text-lg text-white">Amadeusz</h3>
+                        <p class="text-amber-400 text-xs font-semibold uppercase tracking-wider mt-1 mb-2">
+                            Grafika 2D & Animacje (Krita)
+                        </p>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Grafika 2D i animacje postaci w Krita.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4. Kamil -->
+                <div class="glass-card rounded-2xl p-7 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/25 to-indigo-600/20 border border-sky-500/40 flex items-center justify-center font-fantasy font-bold text-sky-300 text-lg shrink-0">
+                        K
+                    </div>
+                    <div>
+                        <h3 class="font-fantasy font-bold text-lg text-white">Kamil</h3>
+                        <p class="text-sky-400 text-xs font-semibold uppercase tracking-wider mt-1 mb-2">
+                            Artificial Intelligence (AI)
+                        </p>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Sztuczna inteligencja przeciwników AI.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 5. Paweł -->
+                <div class="glass-card rounded-2xl p-7 flex items-start gap-4 sm:col-span-2 lg:col-span-1">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500/25 to-emerald-600/20 border border-purple-500/40 flex items-center justify-center font-fantasy font-bold text-purple-300 text-lg shrink-0">
+                        P
+                    </div>
+                    <div>
+                        <h3 class="font-fantasy font-bold text-lg text-white">Paweł</h3>
+                        <p class="text-purple-400 text-xs font-semibold uppercase tracking-wider mt-1 mb-2">
+                            UI/UX, Audio & Testy QA
+                        </p>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Projekt UI/UX, udźwiękowienie i testy QA.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. STOPKA (FOOTER) ==================== -->
+    <footer class="border-t border-slate-800/90 bg-[#07090c] py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                
+                <!-- Nazwa i opis -->
+                <div class="text-center md:text-left">
+                    <div class="font-fantasy font-bold text-xl text-white tracking-wider">
+                        ARROW <span class="text-emerald-400">KNIGHT</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Stworzone przy użyciu technologii: <span class="text-slate-200 font-medium">Unity</span> • <span class="text-slate-200 font-medium">C#</span> • <span class="text-slate-200 font-medium">Krita</span>
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Twórcy: <span class="text-slate-300">Bartosz, Kacper, Amadeusz, Kamil, Paweł</span>
+                    </p>
+                </div>
+
+                <!-- Link do repozytorium GitHub -->
+                <div class="flex items-center gap-4">
+                    <a href="https://github.com/MrFK1411/arrow-knight-web" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-sm font-medium transition-all">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>GitHub Releases</span>
+                    </a>
+                </div>
+
+                <!-- Prawa autorskie -->
+                <div class="text-xs text-slate-500 text-center md:text-right">
+                    &copy; <span id="current-year"></span> Arrow Knight. Wszelkie prawa zastrzeżone.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== POWIADOMIENIE TOAST PO KLIKNIĘCIU POBIERANIA ==================== -->
+    <div id="download-toast" role="status" aria-live="polite"
+         class="fixed bottom-6 right-6 z-50 max-w-md w-[calc(100%-3rem)] sm:w-auto transform translate-y-28 opacity-0 pointer-events-none transition-all duration-500 ease-out">
+        <div class="rounded-2xl bg-[#111722]/95 backdrop-blur-xl border border-emerald-500/50 p-5 shadow-[0_15px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(16,185,129,0.25)] flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="font-fantasy font-bold text-white text-sm">Dziękujemy za pobranie Arrow Knight!</h4>
+                    <button onclick="hideDownloadToast()" aria-label="Zamknij powiadomienie" class="text-slate-400 hover:text-white p-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                    Pobieranie <strong class="text-emerald-400">ArrowKnight_v1.3.zip</strong> rozpoczęte. Pamiętaj, aby <strong class="text-amber-300">wypakować cały folder</strong> przed uruchomieniem pliku <code class="text-white bg-slate-800 px-1.5 py-0.5 rounded">ArrowKnight.exe</code>.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SKRYPTY JAVASCRIPT ==================== -->
+    <script>
+        // 1. Ustawienie aktualnego roku w stopce
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // 2. Obsługa tła paska nawigacji przy przewijaniu
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 30) {
+                navbar.classList.add('bg-obsidian/85', 'backdrop-blur-xl', 'border-slate-800/80', 'shadow-lg');
+                navbar.classList.remove('border-transparent');
+            } else {
+                navbar.classList.remove('bg-obsidian/85', 'backdrop-blur-xl', 'border-slate-800/80', 'shadow-lg');
+                navbar.classList.add('border-transparent');
+            }
+        });
+
+        // 3. Obsługa menu mobilnego (Hamburger)
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        function toggleMobileMenu() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+                iconOpen.classList.add('hidden');
+                iconClose.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+            }
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        mobileLinks.forEach(link => link.addEventListener('click', () => {
+            if (!mobileMenu.classList.contains('hidden')) {
+                toggleMobileMenu();
+            }
+        }));
+
+        // 4. Interaktywne zakładki Historii Wersji (Changelog)
+        function switchVersion(versionId) {
+            // Ukryj wszystkie treści
+            document.querySelectorAll('.version-content').forEach(el => el.classList.add('hidden'));
+            // Zresetuj style przycisków
+            document.querySelectorAll('.version-tab').forEach(btn => {
+                btn.classList.remove('bg-emerald-500', 'text-obsidian', 'shadow-emerald-glow');
+                btn.classList.add('bg-slate-800/80', 'text-slate-300', 'border', 'border-slate-700');
+            });
+
+            // Pokaż wybraną treść
+            const targetContent = document.getElementById('content-' + versionId);
+            if (targetContent) targetContent.classList.remove('hidden');
+
+            // Podświetl aktywny przycisk
+            const activeBtn = document.getElementById('tab-' + versionId);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800/80', 'text-slate-300', 'border', 'border-slate-700');
+                activeBtn.classList.add('bg-emerald-500', 'text-obsidian', 'shadow-emerald-glow');
+            }
+        }
+
+        // 5. Powiadomienie Toast po kliknięciu przycisku pobierania
+        let toastTimeout;
+        const downloadToast = document.getElementById('download-toast');
+
+        function triggerDownloadToast() {
+            clearTimeout(toastTimeout);
+            downloadToast.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+            downloadToast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+
+            toastTimeout = setTimeout(() => {
+                hideDownloadToast();
+            }, 9000);
+        }
+
+        function hideDownloadToast() {
+            downloadToast.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+            downloadToast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+        }
+
+        // 6. Animacja pojawiania się sekcji przy przewijaniu (IntersectionObserver)
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // 7. Animowane cząsteczki/iskry w sekcji Hero (HTML5 Canvas)
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('hero-particles');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            let particles = [];
+
+            function resizeCanvas() {
+                width = canvas.width = canvas.parentElement.offsetWidth;
+                height = canvas.height = canvas.parentElement.offsetHeight;
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Spark {
+                constructor() {
+                    this.reset(true);
+                }
+
+                reset(initial = false) {
+                    this.x = Math.random() * width;
+                    this.y = initial ? Math.random() * height : height + 10;
+                    this.size = Math.random() * 2.4 + 0.8;
+                    this.speedY = -(Math.random() * 0.65 + 0.2);
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.alpha = Math.random() * 0.65 + 0.15;
+                    // Szmaragdowe lub złote iskry
+                    this.color = Math.random() > 0.35 ? '16, 185, 129' : '245, 158, 11';
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX + Math.sin(this.y * 0.015) * 0.2;
+                    if (this.y < -10 || this.x < -10 || this.x > width + 10) {
+                        this.reset(false);
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${this.color}, ${this.alpha})`;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = `rgba(${this.color}, 0.8)`;
+                    ctx.fill();
+                }
+            }
+
+            const particleCount = Math.min(55, Math.floor(width / 22));
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Spark());
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animateParticles);
+            }
+
+            animateParticles();
+        });
+    </script>
+</body>
+</html>
